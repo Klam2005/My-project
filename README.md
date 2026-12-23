@@ -1,31 +1,49 @@
-# BeautyRec Lab
+# Direction 3 – Graph Neural Network (GNN)
 
-## Mở web trên Windows
+Dự án triển khai thử nghiệm GNN trên Knowledge Graph cho bài toán gợi ý sản phẩm.
 
-1. Giải nén toàn bộ ZIP vào một thư mục mới.
-2. Nhấp đúp **MO_WEB.cmd**. Máy cần Python 3.11 trở lên và kết nối mạng cho lần cài thư viện đầu tiên.
-3. Giữ cửa sổ lệnh mở trong khi dùng web. Trình duyệt tự mở đúng địa chỉ. Nếu một bản Streamlit khác đang chạy, bản này chọn cổng trống kế tiếp. Nhấn Ctrl+C trong cửa sổ lệnh để dừng.
+## Cấu trúc thư mục
 
-Trên macOS hoặc Linux có thể dùng `python3 mo_web.py`. Nếu đã dùng môi trường Python riêng, mở Terminal tại thư mục chứa `app.py`, chạy `python -m pip install -r requirements.txt`, rồi `python -m streamlit run app.py`.
+```text
+Direction3_GNN/
+├── data/
+│   ├── All_Beauty_Cleaned_Merged_GitHub.xlsx
+│   └── Direction2_KG_Predictions.csv
+├── notebooks/
+│   └── Direction3_GNN.ipynb
+├── src/
+│   └── __init__.py
+├── results/
+│   └── GHI_CHU_PHUONG_PHAP.txt
+├── requirements.txt
+└── README.md
+```
 
-## Dùng khi thuyết trình
+## Quy trình thực hiện
 
-- **Khám phá → Hướng 1.** Chọn hồ sơ A, B hoặc C, khách mới, hoặc nhập một mã người dùng. Đổi mô hình hoặc chọn Top-5/10/20. Mở **Chi tiết gợi ý** để xem ASIN, tên gốc, nguồn và cơ sở xếp hạng. Có thể đối chiếu ItemCF với Time-decay cho cùng người ở cuối danh sách.
-- **Khám phá → Hướng 2 và Hướng 3.** Chọn một trong hai hồ sơ mẫu. Hướng 2 hiển thị tối đa hai dòng mẫu. Hướng 3 hiển thị tối đa mười sản phẩm xếp hạng bằng cosine từ nguyên mẫu R-GCN.
-- **Kết quả.** Hướng 1 cho lọc theo nhóm người dùng và K. Khoảng tin cậy 95% áp dụng cho NDCG@10. Trang riêng của Hướng 3 hiển thị MRR và Hits@10 cho dự đoán liên kết KG.
-- **Phương pháp.** Có quy tắc xếp hạng, bảng quan hệ mẫu và liên kết tới nguồn. Có thể tải CSV của danh sách đang hiển thị từ trang Khám phá.
+1. Đọc dữ liệu sản phẩm và kết quả Knowledge Graph từ Hướng 2.
+2. Xây dựng đồ thị gồm sản phẩm, thương hiệu, danh mục và các quan hệ.
+3. Huấn luyện mô hình R-GCN kết hợp DistMult.
+4. Đánh giá Link Prediction bằng MRR và Hits@10.
+5. Sinh danh sách Top-K thử nghiệm và lưu kết quả.
 
-## Dữ liệu đi kèm
+## Chạy trên Google Colab bằng iPhone
 
-Hướng 1 dùng ma trận lịch sử, ma trận trọng số thời gian và độ tương tự sản phẩm đã huấn luyện. Bản phục vụ dùng SQLite để tra lịch sử đã xem theo đúng người dùng. Việc xếp hạng dùng điểm CF giảm dần, sau đó chỉ số sản phẩm tăng dần khi bằng điểm, loại sản phẩm đã xem và bổ sung theo độ phổ biến. Metadata và ảnh chỉ phục vụ hiển thị. Điểm sao trên thẻ là điểm tổng hợp trong danh mục. Điểm xếp hạng riêng của mô hình được ghi ở phần chi tiết.
+1. Mở notebook trong thư mục `notebooks` bằng Google Colab.
+2. Chạy lần lượt các cell từ trên xuống.
+3. Khi được yêu cầu, tải lên hai tệp trong thư mục `data`.
+4. Tải các tệp kết quả được notebook tạo ra.
 
-Gói có **174 ảnh thu nhỏ** dùng cho các hồ sơ mẫu và các sản phẩm phổ biến. Với các hồ sơ khác, ứng dụng tải ảnh từ URL gắn với đúng ASIN khi có mạng. Nếu nguồn ảnh tạm thời không truy cập được, thẻ vẫn hiển thị tên và kết quả gợi ý. Trang Hướng 2 và Hướng 3 dùng mã sản phẩm của nguyên mẫu và hiển thị các thuộc tính có trong nguồn.
+## Lưu ý về dữ liệu và đánh giá
 
-| Thành phần | Nguồn |
-| --- | --- |
-| H1 và mô hình đã bàn giao | [Temporal Recommendation Baseline](https://github.com/CuongQuoc-speed/recommender-system-huong1) |
-| H2, bảng điểm và bộ ba mẫu | [Knowledge Graph](https://github.com/nhathuyle230805-ui/Knowledge-Graph) |
-| H3, bảng xếp hạng và chỉ số liên kết | [R-GCN](https://github.com/ngnguyen10a6-dotcom/super-duper-octo-waddle/blob/main/README_Direction3_GNN.md) |
-| Ảnh và thông tin sản phẩm | [Amazon Reviews 2023, McAuley Lab](https://amazon-reviews-2023.github.io/) · [Meta All Beauty](https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/meta_categories/meta_All_Beauty.jsonl.gz) |
-| Ảnh bìa trang Khám phá | [Alesia Kozik / Pexels](https://www.pexels.com/photo/photo-of-a-brown-bottle-7797741/) |
-| Phông chữ | Inter và Playfair Display, SIL Open Font License trong `static/fonts` |
+Bộ dữ liệu hiện có gồm thông tin sản phẩm và các dự đoán từ Hướng 2, chưa có lịch sử tương tác User–Item thực tế. Vì vậy, MRR và Hits@10 hiện đánh giá **Link Prediction trên Knowledge Graph**, không phải chất lượng gợi ý Top-K có ground truth.
+
+Các hồ sơ sở thích người dùng được suy ra từ metadata của Hướng 2 chỉ phục vụ thử nghiệm minh họa. Không kết luận mô hình cải thiện Precision, Recall, NDCG, Catalog Coverage hoặc Fallback khi chưa có tập tương tác thực tế và phép chia train/test phù hợp.
+
+## Công nghệ
+
+- Python
+- PyTorch
+- PyTorch Geometric
+- Pandas
+- Google Colab
